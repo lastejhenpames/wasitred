@@ -43,7 +43,6 @@ If the test was weakened instead of the bug fixed, you get
 failed.
 
 ![WasItRed demo: a weakened test gets NOT_ESTABLISHED, a fix with a
-failing-then-passing test gets RED_TO_GREEN](docs/assets/wasitred-demo.gif)
 
 > **Limits.** This checks one declared claim against the test
 > evidence. It does not prove the bug is fixed, and it is not a merge
