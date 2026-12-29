@@ -1,0 +1,27 @@
+# Example workflow: attach a WasItRed receipt to every PR.
+# Copy to .github/workflows/wasitred.yml in a repo that has claim.yaml.
+# Report-only by default: the receipt is evidence for reviewers, not a gate.
+name: WasItRed
+on: pull_request
+permissions:
+  contents: read
+jobs:
+  wasitred:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0  # base commit must be present for worktrees
+      - uses: lastejhenpames/wasitred@v0.2.0a1
+        id: wasitred
+        with:
+          base: ${{ github.event.pull_request.base.sha }}
+          candidate: ${{ github.event.pull_request.head.sha }}
+          claim-file: claim.yaml
+          command: "python -m pytest -q --junitxml={junit}"
+          fail-on: "false"  # report-only until the team trusts verdicts
+      - name: Show verdict
+        env:
+          VERDICT: ${{ steps.wasitred.outputs.verdict }}
+        run: |
+          echo "WasItRed verdict: $VERDICT"

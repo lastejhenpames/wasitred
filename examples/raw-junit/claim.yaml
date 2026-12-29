@@ -1,0 +1,7 @@
+claim: empty total is zero
+scope:
+  - calc.py
+expected_tests:
+  - test_claim
+unverified_surfaces:
+  - everything outside this fixture

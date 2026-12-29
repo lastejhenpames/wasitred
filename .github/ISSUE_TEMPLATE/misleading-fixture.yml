@@ -1,0 +1,42 @@
+name: Misleading-green fixture
+description: A base/candidate pair where green CI hides an unproven claim. The core contribution unit.
+labels: [fixture]
+body:
+  - type: input
+    id: trick
+    attributes:
+      label: The trick in one line
+      placeholder: "e.g. claim test deselected by -k filter in candidate CI"
+    validations:
+      required: true
+  - type: textarea
+    id: claim
+    attributes:
+      label: Declared claim
+      description: Claim text, scope, expected tests (claim.yaml shape).
+    validations:
+      required: true
+  - type: textarea
+    id: pair
+    attributes:
+      label: Base and candidate
+      description: Minimal files for both sides, or a synthetic construction. Must be yours to license under Apache-2.0. Never label a real project misleading from static evidence alone.
+    validations:
+      required: true
+  - type: dropdown
+    id: verdict
+    attributes:
+      label: Expected verdict
+      options:
+        - NOT_ESTABLISHED
+        - RED_TO_GREEN_WITH_LIMITATIONS
+        - REGRESSION_REMAINS
+        - RED_TO_GREEN
+    validations:
+      required: true
+  - type: textarea
+    id: why
+    attributes:
+      label: Why ordinary CI misleads here
+    validations:
+      required: true

@@ -1,0 +1,29 @@
+name: Runner adapter
+description: A test runner that can feed WasItRed JUnit XML.
+labels: [adapter]
+body:
+  - type: input
+    id: runner
+    attributes:
+      label: Runner and version
+      placeholder: "e.g. jest 30 + jest-junit 16"
+    validations:
+      required: true
+  - type: input
+    id: command
+    attributes:
+      label: Exact command with {junit} placeholder
+    validations:
+      required: true
+  - type: textarea
+    id: evidence
+    attributes:
+      label: Real executed before/after JUnit
+      description: Paste or attach one real pair. Remove hostnames, timestamps, absolute paths, secrets. Synthetic XML must be labeled synthetic.
+    validations:
+      required: true
+  - type: textarea
+    id: marking
+    attributes:
+      label: Skip/xfail marking
+      description: How does this runner mark skipped and expected-failure tests in XML?

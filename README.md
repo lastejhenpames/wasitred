@@ -1,5 +1,11 @@
 # WasItRed
 
+[![CI](https://github.com/lastejhenpames/wasitred/actions/workflows/test.yml/badge.svg)](https://github.com/lastejhenpames/wasitred/actions/workflows/test.yml)
+[![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
+[![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
+[![Alpha 0.2.0a1](https://img.shields.io/badge/alpha-0.2.0a1-orange.svg)](CHANGELOG.md)
+
+
 **Was it red before it was green?**
 
 AI says "bug fixed, tests pass." WasItRed checks the claim: did the

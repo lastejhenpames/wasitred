@@ -1,0 +1,142 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "properties": {
+    "after": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "base": {
+      "type": "string"
+    },
+    "before": {
+      "type": [
+        "object",
+        "null"
+      ]
+    },
+    "candidate": {
+      "type": "string"
+    },
+    "changed": {
+      "items": {
+        "required": [
+          "status",
+          "path",
+          "is_test",
+          "in_scope"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "claim": {
+      "type": "string"
+    },
+    "environment": {
+      "type": "object"
+    },
+    "expected_tests": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "findings": {
+      "items": {
+        "properties": {
+          "severity": {
+            "enum": [
+              "info",
+              "warning",
+              "failure"
+            ]
+          }
+        },
+        "required": [
+          "severity",
+          "code",
+          "message"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "limitations": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "scope": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "test_fingerprints": {
+      "items": {
+        "properties": {
+          "change": {
+            "enum": [
+              "unchanged",
+              "changed",
+              "added",
+              "removed"
+            ]
+          }
+        },
+        "required": [
+          "path",
+          "base_sha256",
+          "candidate_sha256",
+          "identity_preserved",
+          "change"
+        ],
+        "type": "object"
+      },
+      "type": "array"
+    },
+    "tool": {
+      "const": "WasItRed"
+    },
+    "transitions": {
+      "type": "object"
+    },
+    "unverified_surfaces": {
+      "items": {
+        "type": "string"
+      },
+      "type": "array"
+    },
+    "verdict": {
+      "enum": [
+        "RED_TO_GREEN",
+        "RED_TO_GREEN_WITH_LIMITATIONS",
+        "NOT_ESTABLISHED",
+        "REGRESSION_REMAINS"
+      ]
+    }
+  },
+  "required": [
+    "tool",
+    "claim",
+    "base",
+    "candidate",
+    "scope",
+    "expected_tests",
+    "changed",
+    "test_fingerprints",
+    "before",
+    "after",
+    "transitions",
+    "findings",
+    "verdict",
+    "limitations",
+    "unverified_surfaces",
+    "environment"
+  ],
+  "title": "WasItRed receipt",
+  "type": "object"
+}

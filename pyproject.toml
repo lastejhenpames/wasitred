@@ -1,0 +1,36 @@
+[build-system]
+requires = ["setuptools>=61"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wasitred"
+version = "0.2.0a1"
+description = "Was it red before it was green? Claim-scoped regression evidence receipts for AI-assisted patches."
+readme = "README.md"
+requires-python = ">=3.10"
+license = { text = "Apache-2.0" }
+authors = [{ name = "lastejhenpames" }]
+keywords = ["testing", "regression", "junit", "ai-agents", "code-review",
+            "github-actions", "evidence"]
+classifiers = [
+    "Development Status :: 3 - Alpha",
+    "Environment :: Console",
+    "Intended Audience :: Developers",
+    "License :: OSI Approved :: Apache Software License",
+    "Operating System :: OS Independent",
+    "Programming Language :: Python :: 3",
+    "Topic :: Software Development :: Testing",
+    "Topic :: Software Development :: Quality Assurance",
+]
+
+[project.urls]
+Homepage = "https://github.com/lastejhenpames/wasitred"
+Repository = "https://github.com/lastejhenpames/wasitred"
+Issues = "https://github.com/lastejhenpames/wasitred/issues"
+Changelog = "https://github.com/lastejhenpames/wasitred/blob/main/CHANGELOG.md"
+
+[project.scripts]
+wasitred = "wasitred.cli:main"
+
+[tool.setuptools.packages.find]
+where = ["src"]

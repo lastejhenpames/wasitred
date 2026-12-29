@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- SYNTHETIC hand-written Jest-style JUnit. Jest was NOT executed. -->
+<testsuites tests="2" failures="0">
+  <testsuite name="calc" tests="2" failures="0">
+    <testcase classname="calc" name="claim adds numbers" time="0.01"/>
+    <testcase classname="calc" name="other" time="0.01"/>
+  </testsuite>
+</testsuites>

@@ -1,0 +1,11 @@
+__pycache__/
+*.egg-info/
+build/
+dist/
+.venv/
+wasitred-receipt.*
+wasitred-before.xml
+wasitred-after.xml
+receipt.md
+receipt.json
+receipt.html

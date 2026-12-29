@@ -1,0 +1,10 @@
+# WasItRed claim file: declare the claim before execution.
+claim: empty cart returns zero instead of crashing
+scope:
+  - src/**
+expected_tests:
+  - test_empty_cart
+unverified_surfaces:
+  - integration/payment API
+  - performance
+# command: python -m pytest -q tests/test_cart.py --junitxml={junit}

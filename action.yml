@@ -1,0 +1,104 @@
+name: WasItRed
+description: >-
+  Was it red before it was green? Claim-scoped regression evidence receipt
+  for a patch: test fingerprints, skips/xfails/filtered tests, scope.
+  Report-only by default. Does not certify correctness or security.
+author: lastejhenpames
+branding:
+  icon: check-circle
+  color: red
+inputs:
+  base:
+    description: Base git ref (e.g. PR base SHA)
+    required: true
+  candidate:
+    description: Candidate git ref
+    default: HEAD
+  claim-file:
+    description: Path to claim YAML/JSON (claim, scope, expected_tests)
+    required: true
+  command:
+    description: >-
+      Test command run in clean base+candidate worktrees; use {junit} for
+      the JUnit XML path, e.g. python -m pytest -q --junitxml={junit}.
+      This command executes with your workflow permissions: only pass
+      commands you trust, never untrusted PR text.
+    required: true
+  fail-on:
+    description: >-
+      "true" fails the step unless verdict is RED_TO_GREEN.
+      Default "false" is report-only: receipt attached, step passes.
+    default: "false"
+outputs:
+  verdict:
+    description: RED_TO_GREEN / RED_TO_GREEN_WITH_LIMITATIONS / NOT_ESTABLISHED / REGRESSION_REMAINS
+    value: ${{ steps.run.outputs.verdict }}
+  exit-code:
+    description: WasItRed exit code (0/1/2/3, 4 = usage/runtime error)
+    value: ${{ steps.run.outputs.exit-code }}
+  receipt-md:
+    description: Path to the Markdown receipt
+    value: ${{ steps.run.outputs.receipt-md }}
+  receipt-json:
+    description: Path to the JSON receipt
+    value: ${{ steps.run.outputs.receipt-json }}
+  receipt-html:
+    description: Path to the HTML receipt
+    value: ${{ steps.run.outputs.receipt-html }}
+runs:
+  using: composite
+  steps:
+    - uses: actions/setup-python@v5
+      with:
+        python-version: "3.12"
+    - name: Install WasItRed from this action checkout
+      shell: bash
+      env:
+        ACTION_PATH: ${{ github.action_path }}
+      run: python -m pip install "$ACTION_PATH"
+    - name: Run WasItRed (report-only unless fail-on is true)
+      id: run
+      shell: bash
+      env:
+        WASITRED_BASE: ${{ inputs.base }}
+        WASITRED_CANDIDATE: ${{ inputs.candidate }}
+        WASITRED_CLAIM_FILE: ${{ inputs.claim-file }}
+        WASITRED_COMMAND: ${{ inputs.command }}
+        WASITRED_FAIL_ON: ${{ inputs.fail-on }}
+      run: |
+        set +e
+        wasitred --repo . --base "$WASITRED_BASE" \
+          --candidate "$WASITRED_CANDIDATE" \
+          --claim-file "$WASITRED_CLAIM_FILE" \
+          --command "$WASITRED_COMMAND" \
+          --out-md wasitred-receipt.md --out-json wasitred-receipt.json \
+          --out-html wasitred-receipt.html \
+          --out-before-junit wasitred-before.xml \
+          --out-after-junit wasitred-after.xml
+        code=$?
+        set -e
+        verdict="ERROR"
+        if [ -f wasitred-receipt.json ]; then
+          verdict="$(python -c 'import json;print(json.load(open("wasitred-receipt.json"))["verdict"])')"
+          cat wasitred-receipt.md >> "$GITHUB_STEP_SUMMARY"
+        fi
+        {
+          echo "verdict=$verdict"
+          echo "exit-code=$code"
+          echo "receipt-md=wasitred-receipt.md"
+          echo "receipt-json=wasitred-receipt.json"
+          echo "receipt-html=wasitred-receipt.html"
+        } >> "$GITHUB_OUTPUT"
+        if [ "$WASITRED_FAIL_ON" = "true" ]; then exit "$code"; fi
+        exit 0
+    - uses: actions/upload-artifact@v4
+      if: always()
+      with:
+        name: wasitred-receipt
+        if-no-files-found: ignore
+        path: |
+          wasitred-receipt.md
+          wasitred-receipt.json
+          wasitred-receipt.html
+          wasitred-before.xml
+          wasitred-after.xml

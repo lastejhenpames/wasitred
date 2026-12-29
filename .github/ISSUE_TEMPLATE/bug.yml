@@ -1,0 +1,30 @@
+name: Bug report
+description: A verdict, receipt, or CLI behavior that misleads or breaks.
+labels: [bug]
+body:
+  - type: input
+    id: version
+    attributes:
+      label: WasItRed version
+      description: Output of `wasitred --version`
+    validations:
+      required: true
+  - type: textarea
+    id: repro
+    attributes:
+      label: Minimal reproduction
+      description: Claim file, base/candidate shape, before/after JUnit (remove hostnames, secrets, personal data).
+    validations:
+      required: true
+  - type: textarea
+    id: receipt
+    attributes:
+      label: Receipt produced
+      description: Paste receipt.md or the JSON verdict/findings.
+  - type: textarea
+    id: expected
+    attributes:
+      label: Expected behavior
+      description: What should the verdict/findings have been, and why?
+    validations:
+      required: true
