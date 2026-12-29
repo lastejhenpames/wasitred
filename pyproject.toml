@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "wasitred"
-version = "0.2.0a1"
+version = "0.2.0a2"
 description = "Was it red before it was green? Claim-scoped regression evidence receipts for AI-assisted patches."
 readme = "README.md"
 requires-python = ">=3.10"

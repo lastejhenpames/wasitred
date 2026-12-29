@@ -3,7 +3,7 @@
 [![CI](https://github.com/lastejhenpames/wasitred/actions/workflows/test.yml/badge.svg)](https://github.com/lastejhenpames/wasitred/actions/workflows/test.yml)
 [![License: Apache-2.0](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](LICENSE)
 [![Python 3.10+](https://img.shields.io/badge/python-3.10%2B-blue.svg)](pyproject.toml)
-[![Alpha 0.2.0a1](https://img.shields.io/badge/alpha-0.2.0a1-orange.svg)](CHANGELOG.md)
+[![Alpha 0.2.0a2](https://img.shields.io/badge/alpha-0.2.0a2-orange.svg)](CHANGELOG.md)
 
 
 **Was it red before it was green?**
@@ -48,7 +48,7 @@ failing-then-passing test gets RED_TO_GREEN](docs/assets/wasitred-demo.gif)
 > **Limits.** This checks one declared claim against the test
 > evidence. It does not prove the bug is fixed, and it is not a merge
 > gate. Untested surfaces stay unchecked; the report lists them.
-> Alpha (`0.2.0a1`), tested on fixture repos so far, not on outside
+> Alpha (`0.2.0a2`), tested on fixture repos so far, not on outside
 > projects yet. See [docs/limitations.md](docs/limitations.md) and
 > [docs/validation.md](docs/validation.md).
 
@@ -131,7 +131,9 @@ Exit `4` is a usage or runtime error. `--no-fail` always exits 0.
 - **TEST_ADDED_IN_PATCH**: a new test cannot show red on base.
 - **NEWLY_SKIPPED / XFAILED_AFTER**: skipped is not green.
 - **FILTERED_OUT / EXPECTED_TEST_MISSING_AFTER**: claim test missing
-  from the after run. Matching is exact test name, never substring.
+  from the after run. Claim node ids such as
+  `tests/test_calc.py::test_add` match dotted JUnit classnames;
+  matching is exact by test/module/class, never substring.
 - **OUT_OF_SCOPE**: files changed outside the declared scope.
 - **REGRESSION / STILL_FAILING**: breakage remains or was introduced.
 - **NO_TEST_EVIDENCE**: no before/after evidence supplied.
@@ -144,7 +146,7 @@ Set `fail-on: "true"` to gate on the verdict. Example with
 [examples/github-action.yml](examples/github-action.yml).
 
 ```yaml
-- uses: lastejhenpames/wasitred@v0.2.0a1
+- uses: lastejhenpames/wasitred@v0.2.0a2
   with:
     base: ${{ github.event.pull_request.base.sha }}
     candidate: ${{ github.event.pull_request.head.sha }}

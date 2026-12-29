@@ -1,5 +1,18 @@
 # Changelog
 
+## 0.2.0a2 (alpha)
+
+- Expected-test matching now accepts pytest node ids in claim files
+  (for example `tests/test_calc.py::test_add` and
+  `tests/test_calc.py::TestCalc::test_add`) against dotted JUnit
+  classnames (`tests.test_calc::test_add`,
+  `tests.test_calc.TestCalc::test_add`). Path separators and the
+  `.py` suffix are normalized; matching stays exact by test name and
+  module/class components, never substring.
+- Example GitHub workflow verdict echo no longer contains a
+  colon-space that can break YAML parsing when copied as a plain
+  scalar.
+
 ## 0.2.0a1 (alpha)
 
 First public alpha candidate.

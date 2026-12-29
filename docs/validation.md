@@ -1,6 +1,6 @@
 # Validation: what has and has not been shown
 
-Honest status for `0.2.0a1`. Nothing here is external validation.
+Honest status for `0.2.0a2`. Nothing here is external validation.
 
 ## Shown (local, purpose-built fixtures)
 

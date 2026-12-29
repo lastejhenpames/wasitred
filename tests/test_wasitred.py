@@ -104,6 +104,63 @@ class TestExactMatching(unittest.TestCase):
         self.assertTrue(_matches("test::claim adds numbers",
                                  ["claim adds numbers"]))
 
+    def test_claim_path_matches_junit_classname(self):
+        # Real Action bug: claim files naturally use pytest node ids,
+        # while JUnit reports dotted classnames.
+        self.assertTrue(_matches(
+            "tests.test_calc::test_add",
+            ["tests/test_calc.py::test_add"]))
+        self.assertTrue(_matches(
+            "tests.test_calc::test_add",
+            [r".\tests\test_calc.py::test_add"]))
+        self.assertTrue(_matches(
+            "tests.test_calc::test_add",
+            ["tests.test_calc.test_add"]))
+        self.assertTrue(_matches(
+            "tests/test_calc.py::test_add",
+            ["tests.test_calc::test_add"]))
+
+    def test_classname_forms_match(self):
+        cases = [
+            # Class present in JUnit classname, omitted from claim.
+            ("tests.test_calc.TestCalc::test_add",
+             "tests/test_calc.py::test_add"),
+            # Class present in claim node id, omitted from JUnit.
+            ("tests.test_calc::test_add",
+             "tests/test_calc.py::TestCalc::test_add"),
+            # Class in both, spelled as node id vs dotted classname.
+            ("tests.test_calc.TestCalc::test_add",
+             "tests/test_calc.py::TestCalc::test_add"),
+            # Class folded into the JUnit name / claim test segment.
+            ("tests.test_calc::TestCalc.test_add",
+             "tests/test_calc.py::test_add"),
+            ("tests.test_calc.TestCalc::test_add",
+             "tests/test_calc.py::TestCalc.test_add"),
+            # Package omitted by the runner's classname.
+            ("test_calc::test_add", "tests/test_calc.py::test_add"),
+            ("test_calc.TestCalc::test_add",
+             "tests/test_calc.py::test_add"),
+        ]
+        for junit_name, expected in cases:
+            with self.subTest(junit_name=junit_name, expected=expected):
+                self.assertTrue(_matches(junit_name, [expected]))
+
+    def test_normalized_matching_stays_exact(self):
+        cases = [
+            ("tests.test_calc::test_other",
+             "tests/test_calc.py::test_add"),
+            ("tests.test_other::test_add",
+             "tests/test_calc.py::test_add"),
+            ("other.test_calc::test_add",
+             "tests/test_calc.py::test_add"),
+            ("tests.test_calc.OtherCalc::test_add",
+             "tests/test_calc.py::TestCalc::test_add"),
+            ("tests.test_claim::test_other", "test_claim"),
+        ]
+        for junit_name, expected in cases:
+            with self.subTest(junit_name=junit_name, expected=expected):
+                self.assertFalse(_matches(junit_name, [expected]))
+
     def test_non_python_test_paths(self):
         for p in ("calc.test.mjs", "calc.test.cjs", "calc.spec.ts",
                   "calc_test.go", "pkg/calc_test.go"):
@@ -239,6 +296,11 @@ class TestActionExample(unittest.TestCase):
         self.assertIn("claim-file", action)
         self.assertIn("fetch-depth: 0", workflow)
         self.assertNotIn("VERIFIED", action + workflow)
+        self.assertIn("lastejhenpames/wasitred@v0.2.0a2", workflow)
+        # A colon-space inside a plain YAML scalar echo breaks parsing
+        # when the example is copied without the block scalar.
+        self.assertIn('echo "WasItRed verdict=$VERDICT"', workflow)
+        self.assertNotIn('echo "WasItRed verdict: $VERDICT"', workflow)
 
     def test_action_report_only_outputs_and_no_script_injection(self):
         action = (ROOT / "action.yml").read_text()
@@ -281,7 +343,7 @@ class TestDemoExplainVersion(unittest.TestCase):
     def test_version(self):
         r = self.run_plain("--version")
         self.assertEqual(r.returncode, 0, r.stderr)
-        self.assertIn("wasitred 0.2.0a1", r.stdout)
+        self.assertIn("wasitred 0.2.0a2", r.stdout)
 
     def test_demo_shows_both_verdicts(self):
         r = self.run_plain("demo")

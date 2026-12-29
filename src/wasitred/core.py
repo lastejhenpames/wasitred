@@ -179,11 +179,107 @@ def _summary(j):
             "cases": dict(sorted(j.cases.items()))}
 
 
+def _class_like(component):
+    return bool(component) and component[0].isupper()
+
+
+def _split_test_id(value):
+    """Return (head components, test name) for claim/JUnit identities.
+
+    Claims commonly use pytest node ids such as
+    ``tests/test_calc.py::test_add`` or
+    ``tests/test_calc.py::TestCalc::test_add``. JUnit instead reports a
+    dotted classname, for example ``tests.test_calc::test_add`` or
+    ``tests.test_calc.TestCalc::test_add``. Normalize separators and the
+    ``.py`` suffix so those spellings identify the same test. A bare
+    ``test_add`` remains a bare test name.
+    """
+    text = str(value).strip().strip("'\"").replace("\\", "/")
+    parts = [p.strip() for p in text.split("::") if p.strip()]
+    if not parts:
+        return (), ""
+    if len(parts) == 1:
+        # Dotted form without ::, e.g. tests.test_calc.test_add. Only
+        # split when the final component is plainly a test function;
+        # otherwise this is a bare test name (which may contain dots in
+        # non-Python runners).
+        head, dot, test = parts[0].rpartition(".")
+        if dot and head and (test.startswith("test_")
+                             or test.startswith("test")):
+            parts = [head, test]
+        else:
+            return (), parts[0]
+
+    test = parts[-1]
+    head_parts = parts[:-1]
+    # Some runners put ClassName.test_name in the JUnit name attribute,
+    # and users sometimes write the same form in a claim.
+    class_name, dot, method = test.rpartition(".")
+    if dot and _class_like(class_name.rsplit(".", 1)[-1]) \
+            and (method.startswith("test_") or method.startswith("test")):
+        head_parts.append(class_name)
+        test = method
+
+    components = []
+    for part in head_parts:
+        part = part.strip().strip("/")
+        if part.startswith("./"):
+            part = part[2:]
+        if part.endswith(".py"):
+            part = part[:-3]
+        components.extend(c for c in part.replace("/", ".").split(".")
+                          if c and c != ".")
+    if components and components[-1] == "__init__":
+        components.pop()
+    return tuple(components), test
+
+
+def _heads_match(actual, expected):
+    """Component-boundary head match, allowing omitted package/class.
+
+    JUnit classnames vary with rootdir/package layout: the same file can
+    appear as ``test_calc``, ``tests.test_calc``, or
+    ``tests.test_calc.TestCalc``. Allow one head to be a suffix of the
+    other, and allow a trailing class component to be present on only
+    one side. Differing explicit classes never match.
+    """
+    if not actual or not expected:
+        return True
+
+    def suffix(short, long):
+        return len(short) <= len(long) and long[-len(short):] == short
+
+    if suffix(actual, expected) or suffix(expected, actual):
+        return True
+
+    def split_classes(head):
+        core = list(head)
+        classes = []
+        while core and _class_like(core[-1]):
+            classes.append(core.pop())
+        return tuple(core), tuple(reversed(classes))
+
+    actual_core, actual_classes = split_classes(actual)
+    expected_core, expected_classes = split_classes(expected)
+    if actual_classes and expected_classes \
+            and actual_classes != expected_classes:
+        return False
+    return bool(actual_core and expected_core
+                and (suffix(actual_core, expected_core)
+                     or suffix(expected_core, actual_core)))
+
+
 def _matches(name, expected):
-    # Exact node id or exact test-name suffix only. Substring matching is
+    # Exact test name plus normalized head only. Substring matching is
     # unsafe: expected "test_claim" must not match the different test
     # "tests.test_claim::test_other" via its module name.
-    return any(name == e or name.endswith("::" + e) for e in expected)
+    actual_head, actual_test = _split_test_id(name)
+    for item in expected:
+        expected_head, expected_test = _split_test_id(item)
+        if actual_test == expected_test \
+                and _heads_match(actual_head, expected_head):
+            return True
+    return False
 
 
 def build_receipt(repo, base_ref, candidate_ref, claim, scope, before, after,
