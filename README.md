@@ -42,12 +42,8 @@ If the test was weakened instead of the bug fixed, you get
 `ONLY_TESTS_CHANGED`. Green CI by itself does not show the test ever
 failed.
 
-![WasItRed demo: a weakened test gets NOT_ESTABLISHED, a fix with a
-
 > **Limits.** This checks one declared claim against the test
 > evidence. It does not prove the bug is fixed, and it is not a merge
-> gate. Untested surfaces stay unchecked; the report lists them.
-> Alpha (`0.2.0a2`), tested on fixture repos so far, not on outside
 > projects yet. See [docs/limitations.md](docs/limitations.md) and
 > [docs/validation.md](docs/validation.md).
 
