@@ -30,7 +30,7 @@ First public alpha candidate.
   (no script interpolation), raw before/after JUnit uploaded as
   artifacts. Example workflow uses `permissions: contents: read`.
 - README leads with a real receipt and the not-proof boundary;
-  `uvx` demo one-liner; demo GIF and social preview assets.
+  `uvx` demo one-liner.
 - Agent skill wrapper at `skills/wasitred/SKILL.md`.
 - Issue forms (bug, misleading-green fixture, runner adapter),
   PR template, CI workflow.
